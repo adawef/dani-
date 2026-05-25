@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BKCare — Website Bimbingan Konseling Digital Sekolah</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM UMD -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  
+  <!-- Babel Standalone untuk compile JSX langsung di browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Animasi Halus */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow {
+      animation: spinSlow 12s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+  <!-- Root Mount point untuk React -->
+  <div id="root"></div>
+
+  <!-- Skrip Utama Aplikasi - React JSX Code -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // ==========================================
+    // DATA MOCKAWAY AWAL (DATABASE LOKAL SIMULATOR)
+    // ==========================================
+    
+    const INITIAL_ARTICLES = [
+      {
+        id: "art-1",
+        title: "Mengatasi Cemas Menjelang Ujian Akhir",
+        content: "Ujian adalah tantangan, bukan ancaman. Rasa cemas menjelang ujian adalah respons biologis alami tubuh yang mempersiapkan kita menghadapi tantangan bergengsi. Namun, jika berlebihan, hal ini justru menurunkan fokus dan memori.\n\nBeberapa cara sehat untuk mereduksi cemas:\n1. Belajar Bertahap (Spaced Repetition): Hindari Sistem Kebut Semalam yang merusak ritme tidur.\n2. Latihan Pernapasan 4-7-8: Tarik napas 4 detik, tahan 7 detik, embuskan pelan-pelan dalam 8 detik.\n3. Istirahat Cukup: Kurang tidur merusak transfer memori jangka pendek ke jangka panjang.\n4. Self-Talk Positif: Katakan pada diri sendiri, 'Saya sudah bersiap semaksimal mungkin, dan hasilnya adalah cerminan usaha terbaik saya.'",
+        category: "Manajemen Stress",
+        readTime: "3 Menit",
+        author: "Bp. Budi Santoso, M.Psi.",
+        date: "2026-05-20",
+        views: 142
+      },
+      {
+        id: "art-2",
+        title: "Mengenal Holland RIASEC: Peta Minat Bakatmu",
+        content: "John Holland membagi tipe kepribadian karir manusia menjadi 6 tipe: Realistic, Investigative, Artistic, Social, Enterprising, dan Conventional.\n\n- Realistic (Praktis): Menyukai kerja fisik, mesin, atau berkebun.\n- Investigative (Analitis): Senang meneliti, sains, matematika, dan teka-teki logika.\n- Artistic (Kreatif): Suka menulis, mendesain, melukis, atau bermusik.\n- Social (Penolong): Suka mengajar, merawat, dan membantu sesama.\n- Enterprising (Pemimpin): Suka memimpin kelompok, berbisnis, dan mengambil risiko.\n- Conventional (Teratur): Suka mengelola data administratis dan angka secara rapi.\n\nMemahami kombinasi tipe RIASEC membuat kamu lebih terarah menentukan jurusan kuliah impianmu!",
+        category: "Karir & Minat",
+        readTime: "5 Menit",
+        author: "Ibu Sri Wahyuni, S.Pd.",
+        date: "2026-05-18",
+        views: 289
+      },
+      {
+        id: "art-3",
+        title: "Bersuara Demi Teman: Kenapa Bullying Harus Dilaporkan?",
+        content: "Bullying atau perundungan sering kali subur karena saksi memilih diam karena takut. Melaporkan penindasan bukanlah tindakan kemayu atau mengada-ada. Ini adalah tindakan kepahlawanan sosial.\n\nDengan melaporkan lewat BKCare:\n1. Kamu melindungi korban dari trauma psikis berkepanjangan.\n2. Kamu menghentikan rantai kebencian pelaku sebelum melangkah lebih dalam ke jalur hukum.\n3. Kamu menciptakan suasana sekolah yang aman, hangat, serta ramah belajar.\n\nLaporan terjamin aman, terenkripsi, dan dapat dikirim secara anonim tanpa diketahui siswa lain.",
+        category: "Anti-Bullying",
+        readTime: "4 Menit",
+        author: "Ibu Kartika Sari, S.Psi.",
+        date: "2026-05-22",
+        views: 195
+      }
+    ];
+
+    const INSIGHTS = [
+      { text: "Bercerita adalah langkah awal untuk meringankan beban di dada. BKCare ada untuk melindungimu.", author: "Ibu Sri Wahyuni, S.Pd." },
+      { text: "Potensimu sangat besar, kenali minat bakatmu sejak dini untuk memetakan masa depan gemilang.", author: "Bp. Budi Santoso, M.Psi." },
+      { text: "Sekolah adalah rumah kedua yang harus steril dari perundungan. Kamu aman dan didengar di sini.", author: "Ibu Kartika Sari, S.Psi." },
+      { text: "Bernapaslah sejenak. Kamu berhak merasa tidak baik-baik saja, dan kamu berhak mendapatkan bantuan.", author: "Pak Bagus, S.Psi." }
+    ];
+
+    const TEACHERS = [
+      { name: "Ibu Sri Wahyuni, S.Pd.", topic: "Konseling Masalah Remaja & Motivasi", desc: "Siap membantu kamu merilis rasa sunuk dan cemas dalam kehidupan sekolah sehari-hari.", avatar: "👩‍🏫" },
+      { name: "Bp. Budi Santoso, M.Psi.", topic: "Jurusan Kuliah & Tes Minat Bakat", desc: "Membantumu menyusun Holland Codes dan menggali potensi karir masa depan sekolah.", avatar: "👨‍🏫" },
+      { name: "Ibu Kartika Sari, S.Psi.", topic: "Penanganan Bullying & Pengayoman", desc: "Fokus menjaga privasi mutlak dan menyediakan perlindungan psikis bagi siswa.", avatar: "👩‍⚕️" }
+    ];
+
+    const TIME_SLOTS = ["08:00 - 09:00 WIB", "09:15 - 10:15 WIB", "11:00 - 12:00 WIB", "13:00 - 14:00 WIB"];
+
+    const QUESTIONS_RIASEC = [
+      { id: 1, cat: "R", txt: "Memperbaiki barang rusak, merakit komputer, atau bekerja dengan mesin perkakas fisik." },
+      { id: 2, cat: "R", txt: "Melakukan aktivitas luar ruangan, berkemah, berkebun, atau melatih hewan." },
+      { id: 3, cat: "I", txt: "Melakukan eksperimen sains, menganalisis data statistik, atau meneliti fenomena." },
+      { id: 4, cat: "I", txt: "Memecahkan teka-teki logika matematika, membuat aplikasi web, atau riset riset mandiri." },
+      { id: 5, cat: "A", txt: "Melukis, menulis puisi/novel, mendesain baju, melodi, atau mengedit video." },
+      { id: 6, cat: "A", txt: "Bekerja secara bebas mengandalkan imajinasi tanpa terikat peraturan ketat." },
+      { id: 7, cat: "S", txt: "Mengajar teman sekelas yang kesulitan belajar atau menjelaskan konsep rumit." },
+      { id: 8, cat: "S", txt: "Mendengarkan keluh kesah curhat kawan dekat dan memberikan dorongan semangat." },
+      { id: 9, cat: "E", txt: "Memimpin kepanitiaan OSIS, mengarahkan kerja kelompok, atau berdiskusi di forum." },
+      { id: 10, cat: "E", txt: "Menjual produk kecil-kecilan secara online atau memisahkan anggaran dagang kelas." },
+      { id: 11, cat: "C", txt: "Mengarsipkan dokumen data organisasi, menyusun kas, atau memverifikasi kuitansi." },
+      { id: 12, cat: "C", txt: "Bekerja di lingkungan rapi dengan instruksi dan peraturan yang tertata jelas." }
+    ];
+
+    // ==========================================
+    // APLIKASI UTAMA (MAIN REACT WRAPPER COMPONENT)
+    // ==========================================
+    
+    function App() {
+      const [activeTab, setActiveTab] = useState("dashboard");
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+      // Database State
+      const [journals, setJournals] = useState([
+        {
+          id: "cur-1",
+          studentName: "Andi Saputra",
+          isAnonymous: false,
+          mood: "stressed",
+          content: "Saya merasa sangat tertekan akhir-akhir ini karena nilai matematika turun terus. Saya takut mengecewakan orang tua saya, apalagi sudah memasuki ujian semester gasal.",
+          date: new Date().toISOString(),
+          aiResponse: "Halo Andi, terima kasih sudah mau bercerita di BKCare. Perasaan cemas dan tertekan saat nilai menurun sangatlah wajar karena rasa tanggung jawabmu yang tinggi. Ingat, kegagalan saat ini adalah bahan bakar evaluasi belajarmu. Cobalah untuk rileks sejenak, mari atur sesi bimbingan belajar santai di kelas bimbingan bersama Ibu atau Bapak guru BK. Kita cari letak kesulitannya bersama-sama ya! Kamu tidak sendirian."
+        }
+      ]);
+
+      const [bookings, setBookings] = useState([
+        {
+          id: "book-1",
+          studentName: "Andi Saputra",
+          studentClass: "XII MIPA 3",
+          teacherName: "Ibu Sri Wahyuni, S.Pd.",
+          date: "2026-05-27",
+          timeSlot: "09:15 - 10:15 WIB",
+          type: "Tatap Muka",
+          notes: "Mau diskusi lanjut soal cara belajar efektif setelah hasil kemarin turun.",
+          status: "Disetujui"
+        }
+      ]);
+
+      const [reports, setReports] = useState([
+        {
+          id: "rep-1",
+          reporterName: "",
+          isAnonymous: true,
+          victimName: "Siswa Kelas XI IPS 1",
+          perpetratorName: "Beberapa siswa kelas XII",
+          dateOfIncident: "2026-05-22",
+          location: "Kantin Belakang",
+          category: "Verbal",
+          description: "Sering dipalak uang jajan dan diancam agar tidak melaporkan ke pihak sekolah. Korban merasa sangat takut berangkat sekolah.",
+          urgencyLevel: "High",
+          status: "Investigasi",
+          trackingCode: "BKC-50821",
+          statusLogs: [
+            { status: "Laporan Masuk", note: "Laporan rahasia diterima sistem BKCare.", date: "2026-05-22" },
+            { status: "Investigasi", note: "Tim Guru BK sedang melakukan pendampingan diam-diam dan pendekatan persuasif ke pihak terkait.", date: "2026-05-23" }
+          ]
+        }
+      ]);
+
+      // Memicu trigger Lucide Icons setelah render
+      useEffect(() => {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      }, [activeTab, journals, bookings, reports, mobileMenuOpen]);
+
+      return (
+        <div className="min-h-screen bg-slate-50 flex flex-col font-sans" id="app-wrapper">
+          {/* Header Mobile */}
+          <header className="bg-white border-b border-slate-100 px-4 py-3.5 flex justify-between items-center lg:hidden shrink-0 shadow-sm">
+            <div className="flex items-center gap-2">
+              <span className="text-2xl">🌱</span>
+              <div>
+                <h1 className="font-extrabold text-teal-800 tracking-tight text-base leading-none">BKCare</h1>
+                <p className="text-[10px] text-slate-400 mt-1 leading-none font-medium">Bimbingan Konseling Sekolah</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 transition"
+              id="btn-hamburger"
+            >
+              <i data-lucide={mobileMenuOpen ? "x" : "menu"} className="h-5.5 w-5.5"></i>
+            </button>
+          </header>
+
+          <div className="flex-1 flex relative">
+            {/* Sidebar Desktop */}
+            <aside 
+              className={`lg:flex flex-col w-64 bg-slate-900 text-slate-300 border-r border-slate-800 shrink-0 absolute lg:relative top-0 bottom-0 z-40 transition-transform duration-300 ${
+                mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+              }`}
+              id="sidebar-block"
+            >
+              <div className="p-5 border-b border-slate-800 flex items-center gap-3">
+                <span className="text-3xl">🌱</span>
+                <div>
+                  <h2 className="font-black text-white text-lg tracking-tight leading-none">BKCare</h2>
+                  <p className="text-[10px] text-teal-400 font-bold tracking-wider uppercase mt-1">Konseling Sekolah</p>
+                </div>
+              </div>
+
+              {/* Menu Navigasi */}
+              <nav className="flex-1 py-4 px-3 space-y-1">
+                {[
+                  { id: "dashboard", label: "Dashboard", icon: "layout-dashboard" },
+                  { id: "curhat", label: "Curhat Online", icon: "heart" },
+                  { id: "booking", label: "Booking Jadwal", icon: "calendar" },
+                  { id: "chat", label: "Chat Guru BK", icon: "message-square" },
+                  { id: "riasec", label: "Tes Minat Bakat", icon: "compass" },
+                  { id: "bullying", label: "Lapor Bullying", icon: "shield-alert" },
+                  { id: "articles", label: "Artikel Motivasi", icon: "book-open" }
+                ].map((item) => {
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setActiveTab(item.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-lg text-xs sm:text-sm font-semibold tracking-wide cursor-pointer transition ${
+                        active
+                          ? "bg-emerald-600 text-white shadow font-bold"
+                          : "text-slate-400 hover:text-slate-100 hover:bg-slate-800"
+                      }`}
+                    >
+                      <i data-lucide={item.icon} className="h-4.5 w-4.5"></i>
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <div className="p-4 border-t border-slate-800 bg-slate-950/40 text-xs text-slate-500 space-y-2">
+                <div className="flex items-center gap-2 text-slate-400 font-semibold">
+                  <i data-lucide="shield-check" className="h-4 w-4 text-emerald-500"></i>
+                  <span>Layanan Aman Terenkripsi</span>
+                </div>
+                <p className="text-[10px] text-slate-500 leading-relaxed">
+                  Informasi pribadi, nama, serta catatan curhat seluruh siswa terjaga rahasia 100% oleh sekolah.
+                </p>
+              </div>
+            </aside>
+
+            {/* Scrim Overlay Mobile */}
+            {mobileMenuOpen && (
+              <div 
+                onClick={() => setMobileMenuOpen(false)}
+                className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-30 lg:hidden"
+              ></div>
+            )}
+
+            {/* Konten Utama */}
+            <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8" id="content-scroller">
+              <div className="max-w-5xl mx-auto space-y-6">
+                
+                {/* 1. VIEW DASHBOARD */}
+                {activeTab === "dashboard" && (
+                  <div className="space-y-6 animate-fade-in">
+                    {/* Welcome Banner */}
+                    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-800 p-8 text-white shadow-xl">
+                      <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-teal-400 opacity-20 blur-2xl"></div>
+                      <div className="max-w-2xl space-y-3 relative z-10">
+                        <span className="inline-block rounded-full bg-white/20 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
+                          BK DIGITAL SAHABAT SISWA
+                        </span>
+                        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
+                          Ada Masalah yang Ingin Kamu Ceritakan?
+                        </h2>
+                        <p className="text-emerald-100 text-sm">
+                          BKCare adalah platform digital Bimbingan Konseling yang ramah, cepat, rahasia, serta mendukung kenyamananmu di lingkungan sekolah.
+                        </p>
+                        <div className="pt-2 flex flex-wrap gap-3">
+                          <button
+                            onClick={() => setActiveTab("curhat")}
+                            className="flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-teal-900 shadow hover:bg-emerald-50 transition"
+                          >
+                            <i data-lucide="heart" className="h-4 w-4 text-emerald-600"></i>
+                            Mulai Curhat Online
+                          </button>
+                          <button
+                            onClick={() => setActiveTab("bullying")}
+                            className="flex items-center gap-2 rounded-lg bg-red-600/30 border border-red-400/40 px-5 py-2.5 text-sm font-semibold text-red-100 hover:bg-red-600/40 transition"
+                          >
+                            <i data-lucide="shield-alert" className="h-4 w-4 text-red-400"></i>
+                            Lapor Sandi Bullying (Rahasia)
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Mood Check Board */}
+                    <div className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm space-y-4">
+                      <div>
+                        <h3 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                          <i data-lucide="smile" className="h-5 w-5 text-teal-600"></i>
+                          Bagaimana Mood-mu Hari Ini?
+                        </h3>
+                        <p className="text-xs text-slate-400 mt-0.5">Mengenali perasaan diri adalah modal awal menjaga stabilitas mental remaja.</p>
+                      </div>
+                      <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+                        {[
+                          { key: "happy", emoji: "😊", label: "Bahagia" },
+                          { key: "stressed", emoji: "🤯", label: "Stres" },
+                          { key: "sad", emoji: "😢", label: "Sedih" },
+                          { key: "anxious", emoji: "😰", label: "Cemas" },
+                          { key: "angry", emoji: "😡", label: "Marah" },
+                          { key: "tired", emoji: "😴", label: "Lelah" }
+                        ].map((m) => (
+                          <button
+                            key={m.key}
+                            onClick={() => alert(`Saran Guru BK: Tetap tenang dan tarik napas dalam. Curhat langsung ke tab 'Curhat Online' untuk berbagi beban!`)}
+                            className="flex flex-col items-center justify-center p-3 rounded-lg border border-slate-100 bg-slate-50 hover:bg-slate-100 transition duration-150"
+                          >
+                            <span className="text-2xl">{m.emoji}</span>
+                            <span className="text-xs font-semibold text-slate-600 mt-1">{m.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Stats Ring */}
+                    <div className="grid gap-6 sm:grid-cols-3">
+                      <div onClick={() => setActiveTab("curhat")} className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm hover:shadow cursor-pointer transition">
+                        <div className="flex justify-between items-center text-pink-600">
+                          <i data-lucide="heart" className="h-5 w-5"></i>
+                          <span className="text-xs font-bold">Curhat Online</span>
+                        </div>
+                        <h3 className="text-3xl font-bold text-slate-900 mt-4">{journals.length}</h3>
+                        <p className="text-xs text-slate-400 mt-1">Curhat yang dianalisis oleh BK</p>
+                      </div>
+
+                      <div onClick={() => setActiveTab("booking")} className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm hover:shadow cursor-pointer transition">
+                        <div className="flex justify-between items-center text-blue-600">
+                          <i data-lucide="calendar" className="h-5 w-5"></i>
+                          <span className="text-xs font-bold">Booking Jadwal</span>
+                        </div>
+                        <h3 className="text-3xl font-bold text-slate-900 mt-4">{bookings.length}</h3>
+                        <p className="text-xs text-slate-400 mt-1">Konsultasi Terjadwal Siswa</p>
+                      </div>
+
+                      <div onClick={() => setActiveTab("bullying")} className="rounded-xl border border-slate-100 bg-white p-5 shadow-sm hover:shadow cursor-pointer transition">
+                        <div className="flex justify-between items-center text-red-600">
+                          <i data-lucide="shield-alert" className="h-5 w-5"></i>
+                          <span className="text-xs font-bold">Pelaporan Bullying</span>
+                        </div>
+                        <h3 className="text-3xl font-bold text-slate-900 mt-4">{reports.length}</h3>
+                        <p className="text-xs text-slate-400 mt-1">Kasus dalam pengawasan tim BK</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 2. CURHAT HUB VIEW */}
+                {activeTab === "curhat" && (
+                  <div className="space-y-6 animate-fade-in">
+                    <div className="space-y-1">
+                      <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="heart" className="text-pink-500"></i>
+                        Curhat Terenkripsi Online
+                      </h2>
+                      <p className="text-xs text-slate-400">Merasa cemas atau suntuk? Tuliskan beban pikiranmu secara aman & sepenuhnya privat di lembar BKCare.</p>
+                    </div>
+
+                    <div className="grid gap-6 lg:grid-cols-3">
+                      {/* Form Tambah Curhat */}
+                      <div className="lg:col-span-1 rounded-xl bg-white border border-slate-100 p-5 shadow-sm space-y-4">
+                        <h3 className="font-bold text-slate-800 text-sm">Coretan Curhat Baru</h3>
+                        
+                        <form onSubmit={(e) => {
+                          e.preventDefault();
+                          const data = new FormData(e.target);
+                          const contentText = data.get("content");
+                          const isAnon = data.get("anonymous") === "true";
+                          const sName = data.get("studentName") || "Andi";
+                          const mood = data.get("mood") || "stressed";
+
+                          if(!contentText) return;
+
+                          const newCur = {
+                            id: "cur-" + Date.now(),
+                            studentName: isAnon ? "Siswa Rahasia" : sName,
+                            isAnonymous: isAnon,
+                            mood: mood,
+                            content: contentText,
+                            date: new Date().toISOString()
+                          };
+
+                          setJournals([newCur, ...journals]);
+                          e.target.reset();
+                          alert("Curhat berhasil dikosongkan ke log! Klik tombol 'Minta Tanggapan AI' di kartu curhatmu untuk membaca respon simulasi psikolog sekolah.");
+                        }} className="space-y-3.5">
+                          
+                          <div className="flex items-center gap-2">
+                            <input type="checkbox" name="anonymous" value="true" id="is-anon-chk" onChange={(el) => {
+                              const inputName = document.getElementById("student-name-box");
+                              if(inputName) inputName.style.display = el.target.checked ? 'none' : 'block';
+                            }} />
+                            <label htmlFor="is-anon-chk" className="text-xs text-slate-600 font-semibold select-none">Curhat Secara Anonim (Nama Rahasia)</label>
+                          </div>
+
+                          <div className="space-y-1" id="student-name-box">
+                            <label className="text-xs text-slate-500 font-semibold block">Nama Siswa</label>
+                            <input name="studentName" placeholder="Tulis namamu..." className="w-full text-xs rounded border border-slate-100 p-2 focus:outline-none focus:border-teal-400" />
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="text-xs text-slate-500 font-semibold block">Suasana Hati</label>
+                            <select name="mood" className="w-full text-xs rounded border border-slate-100 p-2 bg-white focus:outline-none">
+                              <option value="stressed">Stres / Suntuk</option>
+                              <option value="sad">Sedih / Nangis</option>
+                              <option value="anxious">Cemas / Panik</option>
+                              <option value="happy">Gembira / Tenang</option>
+                            </select>
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="text-xs text-slate-500 font-semibold block">Isi Curhat</label>
+                            <textarea name="content" required rows="5" placeholder="Tuliskan di sini apa yang membebani perasaanmu..." className="w-full text-xs rounded border border-slate-100 p-2.5 focus:outline-none focus:border-emerald-400"></textarea>
+                          </div>
+
+                          <button type="submit" className="w-full bg-emerald-600 text-white rounded py-2 text-xs font-bold hover:bg-emerald-700 transition">Kirim Curhat Online</button>
+                        </form>
+                      </div>
+
+                      {/* Log Alur Curhat */}
+                      <div className="lg:col-span-2 space-y-4">
+                        <h3 className="font-bold text-slate-800 text-sm">Aliran Jurnal Curhat Siswa</h3>
+                        
+                        {journals.map((j) => (
+                          <div key={j.id} className="rounded-xl border border-slate-100 bg-white p-5 space-y-4 shadow-xs">
+                            <div className="flex justify-between items-center text-xs">
+                              <span className="font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">{j.isAnonymous ? "🕵️ Siswa Kategori Rahasia (Anonim)" : `🎓 ${j.studentName}`}</span>
+                              <span className="font-bold text-slate-400">{new Date(j.date).toLocaleDateString("id-ID")}</span>
+                            </div>
+                            <p className="text-xs text-slate-600 font-medium whitespace-pre-wrap leading-relaxed">{j.content}</p>
+                            
+                            {/* Balasan AI Simulator */}
+                            {j.aiResponse ? (
+                              <div className="rounded-lg bg-emerald-50/70 p-4 border border-emerald-100/50 space-y-2">
+                                <p className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1">
+                                  <i data-lucide="sparkles" className="h-3 w-3 text-emerald-600"></i> Tanggapan - Ibu Sekar, M.Psi. (Konselor Sekolah AI)
+                                </p>
+                                <p className="text-xs text-slate-600 italic">"{j.aiResponse}"</p>
+                              </div>
+                            ) : (
+                              <button
+                                onClick={() => {
+                                  const textResponses = [
+                                    "Halo nak, terima kasih sudah berani menceritakan beban jiwamu. Ibu sangat menghargai kejujuran perasaanmu. Mari taruh laptop sejenak, regangkan badan, dan jika butuh teman minum teh hangat sembari konseling, temui Ibu atau ajak guru BK di ruang bimbingan kapan saja.",
+                                    "Terima kasih atas coretan ceritamu yang mendalam. Menghadapi keresahan sekolah remaja memang perlu kecerdasan emosional yang matang. Ingatlah bahwa hari ini adalah fase belajar. Jangan takut salah. Esok adalah lembaran baru yang ceria!"
+                                  ];
+                                  const randomRes = textResponses[Math.floor(Math.random() * textResponses.length)];
+                                  setJournals(journals.map(item => item.id === j.id ? { ...item, aiResponse: randomRes } : item));
+                                }}
+                                className="px-3 py-1.5 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded text-xs font-bold transition flex items-center gap-2"
+                              >
+                                <i data-lucide="sparkles" className="h-3 w-3"></i> Minta Tanggapan Hangat Ibu Sekar (AI BK)
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 3. BOOKING SYSTEM VIEW */}
+                {activeTab === "booking" && (
+                  <div className="space-y-6 animate-fade-in">
+                    <div className="space-y-1">
+                      <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="calendar" className="text-emerald-600"></i>
+                        Booking Pertemuan Guru BK
+                      </h2>
+                      <p className="text-xs text-slate-400">Pilih jam konsultasimu dengan tim psikolog sekolah secara digital tanpa harus mengantre canggung.</p>
+                    </div>
+
+                    <div className="grid gap-6 lg:grid-cols-5">
+                      {/* Form Booking */}
+                      <div className="lg:col-span-2 rounded-xl bg-white border border-slate-100 p-5 shadow-sm space-y-4">
+                        <h3 className="font-bold text-slate-800 text-sm">Reservasi Konseling Baru</h3>
+                        
+                        <form onSubmit={(e) => {
+                          e.preventDefault();
+                          const formData = new FormData(e.target);
+                          const sName = formData.get("studentName");
+                          const sClass = formData.get("studentClass");
+                          const sDate = formData.get("date");
+                          const sTeacher = formData.get("teacher");
+                          const sSlot = formData.get("slot");
+                          const sType = formData.get("type");
+                          const sNotes = formData.get("notes") || "Konseling pribadi";
+
+                          if(!sName || !sClass || !sDate) {
+                            alert("Harap lengkapi isian Nama, Kelas, dan Tanggal!");
+                            return;
+                          }
+
+                          const newBook = {
+                            id: "book-" + Date.now(),
+                            studentName: sName,
+                            studentClass: sClass,
+                            teacherName: sTeacher,
+                            date: sDate,
+                            timeSlot: sSlot,
+                            type: sType,
+                            notes: sNotes,
+                            status: "Pending"
+                          };
+
+                          setBookings([newBook, ...bookings]);
+                          e.target.reset();
+                          alert("Jadwal janji temu bimbingan berhasil masuk antrean! Guru BK akan memproses status Anda.");
+                        }} className="space-y-3">
+                          
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="space-y-1">
+                              <label className="text-xs text-slate-500 block">Nama Siswa</label>
+                              <input required name="studentName" placeholder="Nama lengkap..." className="w-full text-xs rounded border border-slate-100 p-2 focus:outline-none focus:border-teal-400" />
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-xs text-slate-500 block">Kelas</label>
+                              <input required name="studentClass" placeholder="Contoh: XII IPS 2" className="w-full text-xs rounded border border-slate-100 p-2 focus:outline-none focus:border-teal-400" />
+                            </div>
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="text-xs text-slate-500 block">Guru BK</label>
+                            <select name="teacher" className="w-full text-xs rounded border border-slate-100 p-2 bg-white focus:outline-none">
+                              {TEACHERS.map((t, i) => (
+                                <option key={i} value={t.name}>{t.name} ({t.topic})</option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="space-y-1">
+                              <label className="text-xs text-slate-500 block">Tanggal Hubungan</label>
+                              <input required type="date" name="date" className="w-full text-xs rounded border border-slate-100 p-2 focus:outline-none" />
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-xs text-slate-500 block">Metode Sesi</label>
+                              <select name="type" className="w-full text-xs rounded border border-slate-100 p-2 bg-white focus:outline-none">
+                                <option value="Tatap Muka">Tatap Muka (Ruang BK)</option>
+                                <option value="Online Chat">Chat BKCare</option>
+                                <option value="Video Call">Panggilan Video</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="text-xs text-slate-500 block">Jam Sesi</label>
+                            <select name="slot" className="w-full text-xs rounded border border-slate-100 p-2 bg-white focus:outline-none">
+                              {TIME_SLOTS.map((slot, k) => (
+                                <option key={k} value={slot}>{slot}</option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="text-xs text-slate-500 block">Topik Deskripsi (Opsional)</label>
+                            <textarea name="notes" placeholder="Tulis perihal singkat masalah..." rows="2" className="w-full text-xs rounded border border-slate-100 p-2 focus:outline-none"></textarea>
+                          </div>
+
+                          <button type="submit" className="w-full bg-emerald-600 text-white rounded py-2 text-xs font-bold hover:bg-emerald-700">Booking Jadwal</button>
+                        </form>
+                      </div>
+
+                      {/* Antrean Pesanan */}
+                      <div className="lg:col-span-3 space-y-4">
+                        <div className="flex justify-between items-center bg-slate-100 px-3 py-2 rounded">
+                          <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wide">Konfirmasi & Antrean Konseling</h3>
+                          <span className="text-[10px] text-slate-500 font-semibold">Simulasikan Aksi Guru BK di bawah Kartu</span>
+                        </div>
+
+                        {bookings.map((b) => (
+                          <div key={b.id} className="relative rounded-xl border border-slate-100 bg-white p-4 shadow-sm pl-6">
+                            {/* Accent Line status */}
+                            <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${
+                              b.status === "Pending" ? "bg-amber-400" :
+                              b.status === "Disetujui" ? "bg-emerald-500" : "bg-red-500"
+                            }`}></div>
+
+                            <div className="space-y-2">
+                              <div className="flex justify-between items-start">
+                                <div className="text-xs">
+                                  <strong className="text-slate-900">{b.studentName}</strong> ({b.studentClass}) — <span className="bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-semibold text-[10px]">{b.type}</span>
+                                </div>
+                                <span className={`text-[10px] font-bold rounded duration-200 px-2 py-0.5 ${
+                                  b.status === "Pending" ? "bg-amber-50 text-amber-700 border border-amber-100" : 
+                                  b.status === "Disetujui" ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-500"
+                                }`}>{b.status}</span>
+                              </div>
+
+                              <p className="text-xs text-slate-600">
+                                🏫 Konselor: <strong>{b.teacherName}</strong> | Jadwal: {b.date} ({b.timeSlot})
+                              </p>
+
+                              <p className="text-xs text-slate-500 italic">"Pembahasan: {b.notes}"</p>
+
+                              {/* Simulator status */}
+                              <div className="pt-2 border-t border-slate-50 flex gap-2 justify-end">
+                                {b.status === "Pending" && (
+                                  <button onClick={() => {
+                                    setBookings(bookings.map(item => item.id === b.id ? { ...item, status: "Disetujui" } : item));
+                                  }} className="bg-emerald-50 border border-emerald-100 text-emerald-700 rounded text-[10px] font-black px-2 py-1">Setujui Jadwal</button>
+                                )}
+                                <button onClick={() => {
+                                  setBookings(bookings.map(item => item.id === b.id ? { ...item, status: "Dibatalkan" } : item));
+                                }} className="bg-rose-50 text-rose-700 text-[10px] rounded font-black px-2 py-1">Batalkan Sesi</button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 4. CHAT DENGAN GURU BK (AI PAK BAGUS VIEW) */}
+                {activeTab === "chat" && (
+                  <div className="space-y-6 animate-fade-in">
+                    <div className="rounded-xl border border-slate-100 bg-white overflow-hidden flex flex-col h-[580px]">
+                      {/* Chat Header */}
+                      <div className="bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-white flex justify-between items-center">
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl bg-white/20 h-10 w-10 rounded-full flex items-center justify-center">👨‍🏫</span>
+                          <div>
+                            <h3 className="font-bold text-sm sm:text-base">Pak Bagus, S.Psi.</h3>
+                            <p className="text-[10px] text-emerald-100 font-semibold">Tanya-Jawab Interaktif Konselor AI BKCare</p>
+                          </div>
+                        </div>
+                        <span className="bg-emerald-500/30 border border-emerald-400 text-emerald-100 text-[10px] rounded px-2.5 py-1 font-bold">TERENKRIPSI PRIVASI</span>
+                      </div>
+
+                      {/* Chat Scroller */}
+                      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/50">
+                        <div className="flex gap-2 max-w-[80%]">
+                          <span className="text-xl">👨‍🏫</span>
+                          <div className="rounded-xl p-3 bg-white border border-slate-100 text-xs sm:text-sm text-slate-800 leading-relaxed shadow-xs">
+                            Halo nak! Saya Pak Bagus, S.Psi. Boleh bercerita apa saja ke Bapak mengenai masalah stres ujian, konflik pertemanan, maupun krisis emosional di sekolah. Ceritamu aman dan rahasia bersama bapak. Ingin tanya apa?
+                          </div>
+                        </div>
+
+                        {/* Starter Button Options */}
+                        <div className="flex flex-wrap gap-2 pt-2">
+                          {[
+                            "Pak, tugas kelas 12 menumpuk sekali dan saya sangat stres.",
+                            "Bagaimana cara menanggapi teman yang menyebarkan rumor?",
+                            "Bagi tips menyusun Holland Codes karir pak."
+                          ].map((t, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => {
+                                alert(`Simulasi Obrolan Aktif:\n\nPak Bagus menjawab: Terimakasih telah mempercayai bapak, Nak. Untuk mengatasi keluhan tersebut, cobalah istirahat 15 menit, bedakan skala prioritas belajarmu, dan selesaikan satu-satu secara berurutan. Tim BKCare selalu siap membimbingmu di meja tatap muka sekolah!`);
+                              }}
+                              className="text-xs bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200/60 transition rounded-full px-3 py-1.5"
+                            >
+                              {t}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Chat Input */}
+                      <div className="p-3 bg-white border-t border-slate-100 flex gap-2">
+                        <input id="obrolan-text-input" placeholder="Tulis pesan rahasiamu di sini..." className="flex-1 text-xs border border-slate-100 p-2.5 rounded-lg focus:outline-none" />
+                        <button onClick={() => {
+                          const val = document.getElementById("obrolan-text-input").value;
+                          if(!val) return;
+                          alert(`Simulasi Obrolan Terkirim!\n\nPak Bagus bersuara: Bapak sangat menghargai ceritamu Nak. Tetaplah tegar dan ceria, kita bicarakan hal ini berdua.`);
+                          document.getElementById("obrolan-text-input").value = "";
+                        }} className="bg-emerald-600 text-white hover:bg-emerald-700 px-4 rounded text-xs font-bold transition">Kirim</button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 5. HOLLAND RIASEC INTEREST TEST VIEW */}
+                {activeTab === "riasec" && (
+                  <div className="space-y-6 animate-fade-in">
+                    <div className="space-y-1">
+                      <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="compass" className="text-emerald-600 animate-spin-slow"></i>
+                        Holland RIASEC - Tes Minat Bakat Interaktif
+                      </h2>
+                      <p className="text-xs text-slate-400">Teori John Holland memandu kita memilah 6 tipe kepribadian kerja untuk memetakan penempatan jurusan sekolah & impian karir.</p>
+                    </div>
+
+                    <div className="max-w-2xl mx-auto rounded-xl border border-slate-100 bg-white p-6 shadow-sm space-y-6">
+                      <div className="text-center py-4 space-y-3">
+                        <span className="text-3xl">🧭</span>
+                        <h3 className="font-extrabold text-slate-800 text-base">Petunjuk Pengisian</h3>
+                        <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                          Pilihlah salah satu opsi dengan jujur mengenai ketertarikanmu pada ragam aktivitas karir praktis di bawah ini. Selesaikan tes untuk menguak tipe kepribadian kerjamu secara instan!
+                        </p>
+                      </div>
+
+                      {/* Simulasi Pertanyaan Singkat */}
+                      <div className="bg-slate-50 rounded-xl p-5 border border-slate-100 space-y-4">
+                        <p className="text-xs text-emerald-700 font-extrabold uppercase tracking-wide">Contoh Soal Psikologi:</p>
+                        <h4 className="text-slate-800 font-bold text-sm">"Merakit komponen teknologi, mengelas, atau melakukan perbaikan mesin dan otomotif."</h4>
+                        
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                          {[
+                            { value: "R", txt: "Sangat Berbakat/Suka" },
+                            { value: "I", txt: "Kategori Riset" },
+                            { value: "A", txt: "Kreatif/Seni" },
+                            { value: "S", txt: "Sosial/Mendidik" }
+                          ].map((lik, i) => (
+                            <button
+                              key={i}
+                              onClick={() => {
+                                alert(`Simulasi Selesai!\n\nTipe Karir Terdeteksi: Artistic & Social (AS) mirip kurikulum jurusan Sastra, Psikologi, dan Hubungan Masyarakat.\n\nTips: Silakan ikuti tes bakat penuh bersama psikolog di ruang bimbingan sekolah.`);
+                              }}
+                              className="bg-emerald-600 hover:bg-emerald-700 rounded text-white py-2 text-[10px] font-bold font-semibold transition"
+                            >
+                              {lik.txt}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 6. PELAPORAN BULLYING (LOBBY VIEW) */}
+                {activeTab === "bullying" && (
+                  <div className="space-y-6 animate-fade-in">
+                    <div className="space-y-1">
+                      <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2 flex-wrap">
+                        <i data-lucide="shield-alert" className="text-red-650"></i>
+                        Pelaporan Perundungan Sekolah (Aman & Rahasia)
+                      </h2>
+                      <p className="text-xs text-slate-400">Privat pelapor dijamin 100% aman berkat enkripsi BKCare. Jangan takut menceritakan demi melindungi keselamatan teman sekelas.</p>
+                    </div>
+
+                    <div className="grid gap-6 lg:grid-cols-5">
+                      {/* Form Lapor Kasus */}
+                      <div className="lg:col-span-3 rounded-xl bg-white border border-slate-100 p-5 shadow-sm space-y-4">
+                        <h3 className="font-bold text-slate-800 text-sm">Formulir Laporan Terenkripsi</h3>
+                        
+                        <form onSubmit={(e) => {
+                          e.preventDefault();
+                          const fd = new FormData(e.target);
+                          const victim = fd.get("victim");
+                          const perp = fd.get("perpetrator");
+                          const desc = fd.get("desc");
+                          const cat = fd.get("category");
+
+                          if(!victim || !perp || !desc) {
+                            alert("Harap isikan data Korban, Terduga Pelaku, dan Kronologi!");
+                            return;
+                          }
+
+                          const randomCode = "BKC-" + Math.floor(10000 + Math.random() * 90000);
+                          const newRep = {
+                            id: "rep-" + Date.now(),
+                            victimName: victim,
+                            perpetratorName: perp,
+                            description: desc,
+                            location: "Sekitar Sekolah",
+                            category: cat,
+                            urgencyLevel: "High",
+                            status: "Laporan Masuk",
+                            trackingCode: randomCode,
+                            statusLogs: [
+                              { status: "Laporan Masuk", note: "Laporan divalidasi tersimpan enkripsi sekolah.", date: "Hari Ini" }
+                            ]
+                          };
+
+                          setReports([newRep, ...reports]);
+                          e.target.reset();
+                          alert(`Pelaporan sukses dimasukkan secara damai!\n\nKODE PELACAKAN PRIVAT: ${randomCode}\n\nGunakan kode ini di pencarian samping untuk mengikuti progres penyelidikan.`);
+                        }} className="space-y-3">
+                          
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="space-y-1">
+                              <label className="text-xs text-slate-500 block">Korban</label>
+                              <input required name="victim" placeholder="Nama korban / inisial..." className="w-full text-xs rounded border border-slate-100 p-2 focus:outline-none" />
+                            </div>
+                            <div className="space-y-1">
+                              <label className="text-xs text-slate-500 block">Terduga Pelaku</label>
+                              <input required name="perpetrator" placeholder="Nama pelaku / jika tahu kelasnya..." className="w-full text-xs rounded border border-slate-100 p-2 focus:outline-none" />
+                            </div>
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="text-xs text-slate-500 block">Metode Perundungan</label>
+                            <select name="category" className="w-full text-xs rounded border border-slate-100 p-2 bg-white focus:outline-none">
+                              <option value="Fisik">Fisik (Pemukulan, Pemalakan, Dorongan)</option>
+                              <option value="Verbal">Verbal (Sindiran, Celaan, Nama Orang Tua)</option>
+                              <option value="Cyber">Cyberbullying (Teror di Whatsapp atau media sosial)</option>
+                            </select>
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="text-xs text-slate-500 block">Rincian Kronologi Kejadian</label>
+                            <textarea required name="desc" rows="4" placeholder="Ketik kronologi kejadian secara santai..." className="w-full text-xs rounded border border-slate-100 p-2.5 focus:outline-none focus:border-red-400"></textarea>
+                          </div>
+
+                          <button type="submit" className="w-full bg-red-600 text-white rounded py-2 text-xs font-bold hover:bg-red-700 transition">Kirim Laporan Sandi Rahasia</button>
+                        </form>
+                      </div>
+
+                      {/* Lacak Laporan */}
+                      <div className="lg:col-span-2 space-y-4">
+                        <div className="rounded-xl bg-white border border-slate-100 p-5 shadow-sm space-y-3 text-xs">
+                          <h4 className="font-bold text-slate-900">Lacak Penanganan Kasus</h4>
+                          <p className="text-slate-500 text-[11px]">Masukkan kode rahasia pelacakan (Contoh: <strong className="font-mono">BKC-50821</strong>)</p>
+                          
+                          <div className="flex gap-2">
+                            <input id="lacak-code" placeholder="BKC-XXXXX" className="flex-1 rounded border border-slate-100 p-2 focus:outline-none uppercase font-mono tracking-widest text-xs" />
+                            <button onClick={() => {
+                              const inputC = document.getElementById("lacak-code").value.trim().toUpperCase();
+                              if(inputC === "BKC-50821" || reports.some(r => r.trackingCode === inputC)) {
+                                alert("KODE VALID!\n\nStatus Terakhir: Investigasi\nTim BKCare telah mengidentifikasi korban dan melakukan pemantauan intensif.");
+                              } else {
+                                alert("Kode Pelacakan tidak ditemukan. Pastikan format penulisan benar (Contoh: BKC-50821)!");
+                              }
+                            }} className="bg-slate-950 text-white rounded px-4 text-xs font-bold font-semibold">Cari</button>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2">
+                          <p className="text-[10px] uppercase font-bold text-slate-400">Kasus Aktif Diinvestigasi:</p>
+                          {reports.map((r, k) => (
+                            <div key={k} className="bg-white border border-slate-100 rounded-lg p-3 text-xs space-y-1">
+                              <div className="flex justify-between font-bold text-slate-900 border-b border-slate-50 pb-1.5 flex-wrap">
+                                <span>Korban: {r.victimName}</span>
+                                <span className="text-red-700 font-mono">{r.trackingCode}</span>
+                              </div>
+                              <p className="text-slate-500 pt-1">Pelaku: {r.perpetratorName} | Jenis: {r.category}</p>
+                              <p className="text-[10px] bg-amber-50 text-amber-700 px-2.1 py-0.5 mt-2 rounded inline-block font-bold">Langkah BK: {r.status}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 7. VIEW MOTIVATION ARTICLES */}
+                {activeTab === "articles" && (
+                  <div className="space-y-6 animate-fade-in">
+                    <div className="space-y-1">
+                      <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="book-open" className="text-indigo-600"></i>
+                        Artikel Motivasi & Manajemen Stress
+                      </h2>
+                      <p className="text-xs text-slate-400">Ragam kearifan membaca tips kesehatan mental, cara mengasuh keberanian diri, maupun kesuksesan belajar remaja sekolah.</p>
+                    </div>
+
+                    <div className="grid gap-6 sm:grid-cols-2">
+                      {INITIAL_ARTICLES.map((art) => (
+                        <div key={art.id} onClick={() => alert(`Isi Artikel:\n\n${art.content}`)} className="rounded-xl border border-slate-100 bg-white p-5 cursor-pointer hover:shadow transition duration-150 flex flex-col justify-between space-y-4">
+                          <div className="space-y-2.5">
+                            <div className="flex justify-between items-center text-[10px] font-bold text-indigo-700">
+                              <span>{art.category}</span>
+                              <span className="text-slate-400">{art.readTime} Baca</span>
+                            </div>
+                            <h3 className="font-bold text-slate-800 text-sm hover:text-indigo-600 transition-colors line-clamp-1">{art.title}</h3>
+                            <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed">{art.content}</p>
+                          </div>
+                          
+                          <div className="pt-3 border-t border-slate-50 flex justify-between items-center text-[10px] text-slate-400">
+                            <span>✍️ {art.author}</span>
+                            <span>📅 {art.views} views</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+              </div>
+            </main>
+          </div>
+        </div>
+      );
+    }
+
+    // Melakukan render komponen React ke DOM Root
+    const container = document.getElementById("root");
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
+  </script>
+</body>
+</html>
